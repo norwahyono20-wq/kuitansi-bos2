@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuitansi Pelaporan Dana BOS SMA - A4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Konfigurasi halaman cetak A4 */
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    :root {
+      --paper-width: 210mm;
+      --paper-min-height: 297mm;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border-ink: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      color: var(--ink);
+      background-color: #e2e8f0;
+    }
+
+    .ui-font {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    /* Wadah pratinjau layar */
+    .preview-stage {
+      padding: 20px 12px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Lembaran Kertas A4 */
+    .sheet-a4 {
+      width: 100%;
+      max-width: var(--paper-width);
+      min-height: calc(var(--paper-min-height) - 24mm);
+      background: #ffffff;
+      padding: 12mm 14mm;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
+      border-radius: 4px;
+      position: relative;
+      color: #000000;
+      font-size: 12pt;
+      line-height: 1.42;
+    }
+
+    /* Judul K U I T A N S I dengan garis bawah ganda/tebal */
+    .title-kuitansi {
+      font-size: 16.5pt;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      white-space: nowrap;
+      display: inline-block;
+      padding-bottom: 3px;
+      border-bottom: 3.5px solid #000000;
+      box-shadow: inset 0 -6px 0 #ffffff, inset 0 -7.5px 0 #000000;
+      line-height: 1.25;
+    }
+
+    /* Kotak metadata kanan atas */
+    .meta-box {
+      border: 1.2px solid #000000;
+      padding: 8px 11px;
+      font-size: 11.2pt;
+      line-height: 1.5;
+      width: 310px;
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+
+    /* Kotak metadata kanan atas */
+    .meta-box {
+      border: 1.2px solid #000000;
+      padding: 8px 11px;
+      font-size: 11.2pt;
+      line-height: 1.5;
+      min-width: 275px;
+    }
+
+    /* Kotak abu-abu gelap untuk Terbilang angka */
+    .terbilang-box {
+      background-color: #787878;
+      color: #000000;
+      border: 1.2px solid #000000;
+      padding: 6px 16px;
+      font-weight: 700;
+      font-size: 12.5pt;
+      letter-spacing: 0.02em;
+      display: inline-block;
+      min-width: 170px;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Tabel baris isi kuitansi */
+    .form-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .form-table td {
+      vertical-align: top;
+      padding: 5.5px 0;
+    }
+
+    .label-col {
+      width: 175px;
+      font-size: 11.8pt;
+      white-space: nowrap;
+    }
+
+    .colon-col {
+      width: 18px;
+      text-align: center;
+      font-size: 11.8pt;
+    }
+
+    .value-col {
+      font-size: 11.8pt;
+    }
+
+    /* Input inline transparan di atas kertas (mode edit) */
+    .paper-input {
+      width: 100%;
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      color: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .edit-mode .paper-input:hover,
+    .edit-mode .paper-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: rgba(219, 234, 254, 0.45);
+    }
+
+    .paper-textarea {
+      width: 100%;
+      min-height: 48px;
+      resize: vertical;
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: 1.38;
+      color: inherit;
+    }
+
+    .edit-mode .paper-textarea:hover,
+    .edit-mode .paper-textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: rgba(219, 234, 254, 0.45);
+    }
+
+    /* Blok tanda tangan bawah */
+    .sig-wrapper {
+      display: grid;
+      grid-template-columns: 1.58fr 0.92fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 22px;
+    }
+
+    .sig-boxes {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      border: 1.2px solid #000000;
+      min-height: 195px;
+    }
+
+    .sig-box-left {
+      border-right: 1.2px solid #000000;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11.2pt;
+      line-height: 1.32;
+    }
+
+    .sig-box-right {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11.2pt;
+      line-height: 1.32;
+    }
+
+    .sig-recipient {
+      padding: 4px 4px 0 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11.2pt;
+      line-height: 1.35;
+    }
+
+    .recipient-line {
+      border-bottom: 1.4px dotted #000000;
+      padding-bottom: 2px;
+      min-height: 24px;
+      text-align: center;
+      width: 100%;
+      background: transparent;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .edit-mode .recipient-line:hover,
+    .edit-mode .recipient-line:focus {
+      outline: none;
+      background-color: rgba(219, 234, 254, 0.45);
+    }
+
+    /* Toast notifikasi */
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      transform: translateY(16px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast-msg.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsif layar kecil */
+    @media (max-width: 820px) {
+      .sheet-a4 {
+        padding: 18px 16px;
+        font-size: 10.5pt;
+      }
+      .meta-box {
+        min-width: 100%;
+      }
+      .label-col {
+        width: 130px;
+        font-size: 10.5pt;
+      }
+      .sig-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .sig-boxes {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .sig-box-left {
+        border-right: none;
+        border-bottom: 1.2px solid #000000;
+        min-height: 145px;
+      }
+      .sig-box-right {
+        min-height: 145px;
+      }
+      .sig-recipient {
+        min-height: 130px;
+        padding-left: 0;
+      }
+    }
+
+    /* Aturan cetak murni A4 */
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .preview-stage {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      .sheet-a4 {
+        max-width: none !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 4mm 2mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        font-size: 12pt !important;
+      }
+      .header-kuitansi {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 16px !important;
+      }
+      .title-kuitansi {
+        white-space: nowrap !important;
+        letter-spacing: 0.34em !important;
+        box-shadow: none !important;
+        border-bottom: 3.5px double #000000 !important;
+      }
+      .meta-box {
+        width: 310px !important;
+        min-width: 310px !important;
+      }
+      .paper-input,
+      .paper-textarea,
+      .recipient-line {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        resize: none !important;
+      }
+      .paper-input::placeholder,
+      .paper-textarea::placeholder,
+      .recipient-line::placeholder {
+        color: transparent !important;
+      }
+      #uangSebesar {
+        width: auto !important;
+        min-width: 0 !important;
+        field-sizing: content;
+      }
+      .recipient-line {
+        border-bottom: 1.4px dotted #000000 !important;
+      }
+      .sig-wrapper {
+        display: grid !important;
+        grid-template-columns: 1.58fr 0.92fr !important;
+        margin-top: 24px !important;
+      }
+      .sig-boxes {
+        display: grid !important;
+        grid-template-columns: 1.08fr 0.92fr !important;
+        min-height: 205px !important;
+      }
+      .sig-box-left {
+        border-right: 1.2px solid #000000 !important;
+        border-bottom: none !important;
+      }
+      .terbilang-box {
+        background-color: #787878 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="edit-mode">
+
+  <!-- Panel Kontrol Atas (Disembunyikan saat Print) -->
+  <header class="no-print ui-font sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-sm shadow">
+          BOS
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight">Kuitansi Pelaporan Dana BOS SMA</h1>
+          <p class="text-xs text-slate-300">Format Cetak A4 • SMA NU Al Ma'ruf Kabupaten Kudus</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="btnToggleSettings"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 transition flex items-center gap-1.5"
+        >
+          <span>⚙️</span>
+          <span>Pengaturan &amp; Penandatangan</span>
+        </button>
+
+        <button
+          type="button"
+          id="btnToggleSheet"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white transition flex items-center gap-1.5"
+        >
+          <span>📊</span>
+          <span>Google Sheets</span>
+        </button>
+
+        <button
+          type="button"
+          id="btnToggleEdit"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-sky-700 hover:bg-sky-600 text-white transition flex items-center gap-1.5"
+        >
+          <span>✏️</span>
+          <span id="editModeLabel">Mode Edit: Aktif</span>
+        </button>
+
+        <button
+          type="button"
+          id="btnReset"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition flex items-center gap-1.5"
+        >
+          <span>↺</span>
+          <span>Reset</span>
+        </button>
+
+        <button
+          type="button"
+          id="btnPrint"
+          class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow transition flex items-center gap-1.5"
+        >
+          <span>🖨️</span>
+          <span>Cetak A4</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Pengaturan Penandatangan & Sinkronisasi Tanggal -->
+    <div id="settingsPanel" class="hidden border-t border-slate-700 bg-slate-800/95">
+      <div class="max-w-6xl mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="space-y-2 bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+          <div class="font-semibold text-emerald-400">Sinkronisasi Tanggal &amp; Tahun</div>
+          <label class="block text-slate-300 text-xs">Pilih Tanggal Acuan (Sinkron Otomatis)</label>
+          <input type="date" id="syncDatePicker" value="2026-09-01" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2.5 py-1.5 text-white" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block text-slate-400 text-[11px]">Kota Cetak</label>
+              <input type="text" id="cfgCity" value="Kudus" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px]">Format Tgl. / Paraf</label>
+              <input type="text" id="cfgParafFormat" value="-9- 2026" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+          <div class="font-semibold text-sky-400">Kepala Sekolah &amp; Bendahara</div>
+          <div>
+            <label class="block text-slate-400 text-[11px]">Jabatan Kiri</label>
+            <input type="text" id="cfgHeadTitle" value="Kepala SMA NU Al Ma'ruf Kabupaten Kudus" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 text-[11px]">Nama Kepala Sekolah</label>
+            <input type="text" id="cfgHeadName" value="H. Anas Ma'ruf, S.Ag.,M.Pd.I" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 text-[11px]">Nama Bendahara</label>
+            <input type="text" id="cfgTreasurerName" value="Aristina Faristiyani, S.Pd" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+          </div>
+        </div>
+
+        <div class="space-y-2 bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+          <div class="font-semibold text-amber-400">Penerima &amp; Opsi Terbilang</div>
+          <div>
+            <label class="block text-slate-400 text-[11px]">Nama Penerima (Opsional)</label>
+            <input type="text" id="cfgRecipientName" placeholder="Kosongkan untuk garis titik-titik" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 text-[11px]">Label Lunas Dibayar Tanggal</label>
+            <input type="text" id="cfgPaidDate" value="-9- 2026" class="w-full rounded-md bg-slate-800 border border-slate-600 px-2 py-1 text-white" />
+          </div>
+          <div class="pt-1 flex items-center gap-2">
+            <button type="button" id="btnCopyTerbilang" class="px-3 py-1.5 rounded-md bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white">
+              Salin Kalimat Terbilang
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Integrasi Google Sheets & Navigasi Next/Prev -->
+    <div id="sheetPanel" class="hidden border-t border-indigo-800 bg-slate-900/98">
+      <div class="max-w-6xl mx-auto px-4 py-4 space-y-3 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold text-indigo-300">Sumber Data Google Sheets (Batch Cetak)</div>
+            <p class="text-xs text-slate-400">
+              Tempel URL <b>Publish to CSV</b> (atau Apps Script JSON). Header kolom yang didukung:
+              <code class="text-slate-200">nomor, tahun, tgl_paraf, terima_dari, uang_sebesar, guna_pembayaran, kota, lunas_tanggal, kepala_sekolah, bendahara, penerima</code>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnLoadDemoRows" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs">
+              Muat Contoh 3 Baris
+            </button>
+            <button type="button" id="btnFetchSheet" class="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 font-medium text-xs">
+              Ambil Data Sheet
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-slate-400 text-[11px] mb-1">URL Google Sheet (CSV / Apps Script Web App)</label>
+            <input
+              type="url"
+              id="sheetUrlInput"
+              placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+              class="w-full rounded-md bg-slate-800 border border-slate-600 px-3 py-2 text-white text-xs"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnPrevRow" disabled class="flex-1 px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 text-xs font-medium">
+              ← Prev
+            </button>
+            <button type="button" id="btnNextRow" disabled class="flex-1 px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-semibold">
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+          <span id="sheetStatusText">Status: Belum ada data sheet dimuat.</span>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="autoPrintOnNext" class="rounded border-slate-500 bg-slate-800 text-emerald-500" />
+            <span>Otomatis buka dialog cetak saat klik Next</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Area Pratinjau Kertas A4 -->
+  <main class="preview-stage">
+    <div class="no-print ui-font w-full max-w-[210mm] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span>Klik langsung pada bagian kertas untuk mengubah nilai.</span>
+        <span id="sheetNavBadge" class="hidden font-semibold text-indigo-900 bg-indigo-100 px-2.5 py-0.5 rounded border border-indigo-300">
+          Baris 0 / 0
+        </span>
+        <button type="button" id="btnQuickNext" class="hidden px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+          Next Baris →
+        </button>
+      </div>
+      <span id="liveAmountBadge" class="font-semibold text-slate-800 bg-white/80 px-2.5 py-1 rounded border border-slate-300">
+        Rp. 6.756.596,-
+      </span>
+    </div>
+
+    <article class="sheet-a4" id="receiptSheet" aria-label="Lembar Kuitansi A4">
+      <!-- Baris Atas: Judul K U I T A N S I & Kotak Metadata -->
+      <div class="header-kuitansi flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-9">
+        <div class="sm:pt-5 sm:pl-6 text-center sm:text-left shrink-0">
+          <h2 class="title-kuitansi">K U I T A N S I</h2>
+        </div>
+
+        <div class="meta-box">
+          <table class="w-full border-collapse">
+            <tr>
+              <td class="w-[132px] py-0.5">Nomor Kuitansi</td>
+              <td class="w-[14px] text-center py-0.5">:</td>
+              <td class="py-0.5">
+                <input type="text" id="nomorKuitansi" class="paper-input" placeholder="..." aria-label="Nomor Kuitansi" />
+              </td>
+            </tr>
+            <tr>
+              <td class="py-0.5">Tahun Anggaran</td>
+              <td class="text-center py-0.5">:</td>
+              <td class="py-0.5">
+                <input type="text" id="tahunAnggaran" value="2026" class="paper-input" aria-label="Tahun Anggaran" />
+              </td>
+            </tr>
+            <tr>
+              <td class="py-0.5">Tgl. / Paraf</td>
+              <td class="text-center py-0.5">:</td>
+              <td class="py-0.5">
+                <input type="text" id="tglParaf" value="-9- 2026" class="paper-input" aria-label="Tanggal / Paraf" />
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Isi Utama Kuitansi -->
+      <table class="form-table">
+        <tr>
+          <td class="label-col">TERIMA DARI</td>
+          <td class="colon-col">:</td>
+          <td class="value-col">
+            <textarea id="terimaDari" rows="3" class="paper-textarea" aria-label="Terima Dari">Kepala SMA NU Al Ma'ruf Kabupaten Kudus
+selaku Penanggungjawab Dana BOS SMA
+Tahun Anggaran 2026</textarea>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="label-col">UANG SEBESAR</td>
+          <td class="colon-col">:</td>
+          <td class="value-col">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="select-none">Rp.</span>
+              <input
+                type="text"
+                id="uangSebesar"
+                value="6.756.596"
+                inputmode="numeric"
+                class="paper-input font-medium !w-auto max-w-[140px]"
+                aria-label="Uang Sebesar"
+              />
+              <span class="select-none">,-</span>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="label-col">DENGAN HURUF</td>
+          <td class="colon-col">:</td>
+          <td class="value-col">
+            <div id="denganHuruf" class="italic leading-relaxed min-h-[42px] py-0.5" aria-live="polite">
+              Enam juta tujuh ratus lima puluh enam ribu lima ratus sembilan puluh enam rupiah
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="label-col">GUNA PEMBAYARAN</td>
+          <td class="colon-col">:</td>
+          <td class="value-col">
+            <textarea id="gunaPembayaran" rows="2" class="paper-textarea" aria-label="Guna Pembayaran">Biaya tagihan listrik bulan juli
+(rincian terlampir)</textarea>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Bagian Terbilang Kotak Abu-Abu Gelap -->
+      <div class="mt-7 mb-4 flex items-center gap-3 flex-wrap">
+        <span class="text-[12pt]">Terbilang : Rp.</span>
+        <div id="terbilangBox" class="terbilang-box" aria-live="polite">6.756.596,-</div>
+      </div>
+
+      <!-- Blok Tanda Tangan Bawah -->
+      <section class="sig-wrapper" aria-label="Blok Tanda Tangan">
+        <div class="sig-boxes">
+          <!-- Kotak Kiri: Kepala Sekolah -->
+          <div class="sig-box-left">
+            <div>
+              <div>Mengetahui/Menyetujui :</div>
+              <div id="headTitleDisplay">Kepala SMA NU Al Ma'ruf Kabupaten Kudus</div>
+            </div>
+            <div id="headNameDisplay" class="pt-14 font-normal">H. Anas Ma'ruf, S.Ag.,M.Pd.I</div>
+          </div>
+
+          <!-- Kotak Kanan: Bendahara -->
+          <div class="sig-box-right">
+            <div>
+              <div>
+                Lunas dibayar tanggal : <span id="paidDateDisplay">-9- 2026</span>
+              </div>
+              <div>Bendahara,</div>
+            </div>
+            <div id="treasurerNameDisplay" class="pt-14 font-normal">Aristina Faristiyani, S.Pd</div>
+          </div>
+        </div>
+
+        <!-- Kanan Luar: Yang Menerima -->
+        <div class="sig-recipient">
+          <div>
+            <div><span id="cityDisplay">Kudus</span>, <span id="rightDateDisplay">-9- 2026</span></div>
+            <div>Yang menerima,</div>
+          </div>
+          <div class="pt-14">
+            <input
+              type="text"
+              id="recipientInput"
+              class="recipient-line"
+              placeholder="......................................................"
+              aria-label="Yang menerima"
+            />
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast-msg ui-font bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-xl border border-slate-700">
+    Tersalin ke clipboard
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Nilai bawaan sesuai permintaan & gambar referensi
+      const DEFAULTS = {
+        nomorKuitansi: "",
+        tahunAnggaran: "2026",
+        tglParaf: "-9- 2026",
+        terimaDari:
+          "Kepala SMA NU Al Ma'ruf Kabupaten Kudus\nselaku Penanggungjawab Dana BOS SMA\nTahun Anggaran 2026",
+        amount: 6756596,
+        gunaPembayaran: "Biaya tagihan listrik bulan juli\n(rincian terlampir)",
+        syncDate: "2026-09-01",
+        city: "Kudus",
+        paidDate: "-9- 2026",
+        headTitle: "Kepala SMA NU Al Ma'ruf Kabupaten Kudus",
+        headName: "H. Anas Ma'ruf, S.Ag.,M.Pd.I",
+        treasurerName: "Aristina Faristiyani, S.Pd",
+        recipientName: ""
+      };
+      const STORAGE_KEY = "kuitansi_bos_sma_a4_v1";
+      const SHEET_STORAGE_KEY = "kuitansi_bos_sma_sheet_url_v1";
+
+      // Data batch dari Google Sheets
+      let sheetRows = [];
+      let currentRowIndex = -1;
+        const n = Math.floor(Math.max(0, Number(num) || 0));
+        if (n === 0) return "nol";
+
+        const units = [
+          "", "satu", "dua", "tiga", "empat", "lima",
+          "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"
+        ];
+
+        function convert(val) {
+          if (val < 12) return units[val];
+          if (val < 20) return `${units[val - 10]} belas`;
+          if (val < 100) {
+            const ten = Math.floor(val / 10);
+            const rem = val % 10;
+            return `${units[ten]} puluh${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          if (val < 200) {
+            const rem = val - 100;
+            return `seratus${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          if (val < 1000) {
+            const hundred = Math.floor(val / 100);
+            const rem = val % 100;
+            return `${units[hundred]} ratus${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          if (val < 2000) {
+            const rem = val - 1000;
+            return `seribu${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          if (val < 1000000) {
+            const thousand = Math.floor(val / 1000);
+            const rem = val % 1000;
+            return `${convert(thousand)} ribu${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          if (val < 1000000000) {
+            const million = Math.floor(val / 1000000);
+            const rem = val % 1000000;
+            return `${convert(million)} juta${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          if (val < 1000000000000) {
+            const billion = Math.floor(val / 1000000000);
+            const rem = val % 1000000000;
+            return `${convert(billion)} miliar${rem ? ` ${convert(rem)}` : ""}`;
+          }
+          const trillion = Math.floor(val / 1000000000000);
+          const rem = val % 1000000000000;
+          return `${convert(trillion)} triliun${rem ? ` ${convert(rem)}` : ""}`;
+        }
+
+        return convert(n);
+      }
+
+      function parseDigits(raw) {
+        const digitsOnly = String(raw || "").replace(/[^\d]/g, "");
+        return digitsOnly ? Number(digitsOnly) : 0;
+      }
+
+      function formatDots(num) {
+        return Math.floor(Math.max(0, Number(num) || 0)).toLocaleString("id-ID");
+      }
+
+      function syncAmount() {
+        const amount = parseDigits(el.uangSebesar.value);
+        const formatted = formatDots(amount);
+        el.uangSebesar.value = formatted;
+        el.terbilangBox.textContent = `${formatted},-`;
+        el.liveAmountBadge.textContent = `Rp. ${formatted},-`;
+
+        const words = terbilangIndonesia(amount);
+        el.denganHuruf.textContent = `${words.charAt(0).toUpperCase()}${words.slice(1)} rupiah`;
+      }
+
+      // Elemen DOM
+      const el = {
+        body: document.body,
+        settingsPanel: document.getElementById("settingsPanel"),
+        sheetPanel: document.getElementById("sheetPanel"),
+        btnToggleSettings: document.getElementById("btnToggleSettings"),
+        btnToggleSheet: document.getElementById("btnToggleSheet"),
+        btnLoadDemoRows: document.getElementById("btnLoadDemoRows"),
+        btnFetchSheet: document.getElementById("btnFetchSheet"),
+        sheetUrlInput: document.getElementById("sheetUrlInput"),
+        btnPrevRow: document.getElementById("btnPrevRow"),
+        btnNextRow: document.getElementById("btnNextRow"),
+        btnQuickNext: document.getElementById("btnQuickNext"),
+        sheetStatusText: document.getElementById("sheetStatusText"),
+        sheetNavBadge: document.getElementById("sheetNavBadge"),
+        autoPrintOnNext: document.getElementById("autoPrintOnNext"),
+        btnToggleEdit: document.getElementById("btnToggleEdit"),
+        editModeLabel: document.getElementById("editModeLabel"),
+        btnReset: document.getElementById("btnReset"),
+        btnPrint: document.getElementById("btnPrint"),
+        btnCopyTerbilang: document.getElementById("btnCopyTerbilang"),
+        syncDatePicker: document.getElementById("syncDatePicker"),
+        cfgCity: document.getElementById("cfgCity"),
+        cfgParafFormat: document.getElementById("cfgParafFormat"),
+        cfgHeadTitle: document.getElementById("cfgHeadTitle"),
+        cfgHeadName: document.getElementById("cfgHeadName"),
+        cfgTreasurerName: document.getElementById("cfgTreasurerName"),
+        cfgRecipientName: document.getElementById("cfgRecipientName"),
+        cfgPaidDate: document.getElementById("cfgPaidDate"),
+        nomorKuitansi: document.getElementById("nomorKuitansi"),
+        tahunAnggaran: document.getElementById("tahunAnggaran"),
+        tglParaf: document.getElementById("tglParaf"),
+        terimaDari: document.getElementById("terimaDari"),
+        uangSebesar: document.getElementById("uangSebesar"),
+        denganHuruf: document.getElementById("denganHuruf"),
+        gunaPembayaran: document.getElementById("gunaPembayaran"),
+        terbilangBox: document.getElementById("terbilangBox"),
+        liveAmountBadge: document.getElementById("liveAmountBadge"),
+        headTitleDisplay: document.getElementById("headTitleDisplay"),
+        headNameDisplay: document.getElementById("headNameDisplay"),
+        paidDateDisplay: document.getElementById("paidDateDisplay"),
+        treasurerNameDisplay: document.getElementById("treasurerNameDisplay"),
+        cityDisplay: document.getElementById("cityDisplay"),
+        rightDateDisplay: document.getElementById("rightDateDisplay"),
+        recipientInput: document.getElementById("recipientInput"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+      }
+
+      /**
+       * Normalisasi string Tgl. / Paraf menjadi versi penuh (4 digit tahun) untuk Kudus, dan Lunas dibayar tanggal.
+       */
+      function formatDatesFromParaf(rawParaf) {
+        const trimmed = String(rawParaf || "").trim();
+        if (!trimmed) {
+          return {
+            fullDate: "",
+            shortDate: ""
+          };
+        }
+
+        // Dukungan format ISO YYYY-MM-DD
+        const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoMatch) {
+          const [, yyyy, mm, dd] = isoMatch;
+          const fullDate = `${Number(dd)}-${Number(mm)}-${yyyy}`;
+          return { fullDate, shortDate: fullDate };
+        }
+
+        // Dukungan format seperti "-9- 2026", "24-12-2026", "- 9 - 2026"
+        const fullYearMatch = trimmed.match(/^(.*?)\b(\d{4})\b(.*)$/);
+        if (fullYearMatch) {
+          const fullDate = trimmed.replace(/\s+/g, " ").trim();
+          return { fullDate, shortDate: fullDate };
+        }
+
+        // Jika input hanya memakai tahun 2 digit di akhir (misal "-9-26"), jadikan 4 digit "2026"
+        const twoDigitYearMatch = trimmed.match(/^(.*?)(\d{2})$/);
+        if (twoDigitYearMatch) {
+          const [, prefix, yy] = twoDigitYearMatch;
+          const fullDate = `${prefix}20${yy}`.replace(/\s+/g, " ").trim();
+          return { fullDate, shortDate: fullDate };
+        }
+
+        return {
+          fullDate: trimmed,
+          shortDate: trimmed
+        };
+      }
+
+      /**
+       * Sinkronisasi tanggal dari date picker ke Tgl. / Paraf, Lunas dibayar tanggal, dan blok kanan.
+       */
+      function syncFromDatePicker() {
+        const iso = el.syncDatePicker.value;
+        if (!iso) return;
+        const [yyyy, mm] = iso.split("-");
+        const monthNum = String(Number(mm));
+
+        const parafStr = `-${monthNum}- ${yyyy}`;
+        el.tglParaf.value = parafStr;
+        el.cfgParafFormat.value = parafStr;
+
+        if (!el.tahunAnggaran.dataset.manual) {
+          el.tahunAnggaran.value = yyyy;
+        }
+        syncSigners();
+      }
+
+      /**
+       * Sinkronisasi pengaturan penandatangan & tanggal ke tampilan kertas.
+       */
+      function syncSigners(source) {
+        const city = (el.cfgCity.value || "Kudus").trim();
+        const headTitle = (el.cfgHeadTitle.value || DEFAULTS.headTitle).trim();
+        const headName = (el.cfgHeadName.value || DEFAULTS.headName).trim();
+        const treasurerName = (el.cfgTreasurerName.value || DEFAULTS.treasurerName).trim();
+
+        if (source === "cfgRecipient") {
+          el.recipientInput.value = el.cfgRecipientName.value;
+        } else if (source === "inlineRecipient") {
+          el.cfgRecipientName.value = el.recipientInput.value;
+        }
+
+        const parafSource = source === "cfgParaf" ? el.cfgParafFormat.value : el.tglParaf.value;
+        if (source === "cfgParaf") {
+          el.tglParaf.value = el.cfgParafFormat.value;
+        } else {
+          el.cfgParafFormat.value = el.tglParaf.value;
+        }
+
+        const { fullDate, shortDate } = formatDatesFromParaf(parafSource);
+        const manualPaid = (el.cfgPaidDate.value || "").trim();
+
+        el.cityDisplay.textContent = city;
+        el.headTitleDisplay.textContent = headTitle;
+        el.headNameDisplay.textContent = headName;
+        el.treasurerNameDisplay.textContent = treasurerName;
+
+        el.paidDateDisplay.textContent = shortDate || manualPaid || "-";
+        el.rightDateDisplay.textContent = fullDate || "-";
+        if (shortDate) {
+          el.cfgPaidDate.value = shortDate;
+        }
+
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          const payload = {
+            nomorKuitansi: el.nomorKuitansi.value,
+            tahunAnggaran: el.tahunAnggaran.value,
+            yearManual: Boolean(el.tahunAnggaran.dataset.manual),
+            tglParaf: el.tglParaf.value,
+            terimaDari: el.terimaDari.value,
+            uangSebesar: el.uangSebesar.value,
+            gunaPembayaran: el.gunaPembayaran.value,
+            syncDate: el.syncDatePicker.value,
+            city: el.cfgCity.value,
+            paidDate: el.cfgPaidDate.value,
+            headTitle: el.cfgHeadTitle.value,
+            headName: el.cfgHeadName.value,
+            treasurerName: el.cfgTreasurerName.value,
+            recipientName: el.recipientInput.value
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          // Abaikan jika storage tidak tersedia
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return;
+
+          el.nomorKuitansi.value = data.nomorKuitansi ?? DEFAULTS.nomorKuitansi;
+          el.tahunAnggaran.value = data.tahunAnggaran ?? DEFAULTS.tahunAnggaran;
+          if (data.yearManual) el.tahunAnggaran.dataset.manual = "true";
+          el.tglParaf.value = data.tglParaf ?? DEFAULTS.tglParaf;
+          el.terimaDari.value = data.terimaDari ?? DEFAULTS.terimaDari;
+          el.uangSebesar.value = data.uangSebesar ?? String(DEFAULTS.amount);
+          el.gunaPembayaran.value = data.gunaPembayaran ?? DEFAULTS.gunaPembayaran;
+          el.syncDatePicker.value = data.syncDate ?? DEFAULTS.syncDate;
+          el.cfgCity.value = data.city ?? DEFAULTS.city;
+          el.cfgParafFormat.value = data.tglParaf ?? DEFAULTS.tglParaf;
+          el.cfgPaidDate.value = data.paidDate ?? DEFAULTS.paidDate;
+          el.cfgHeadTitle.value = data.headTitle ?? DEFAULTS.headTitle;
+          el.cfgHeadName.value = data.headName ?? DEFAULTS.headName;
+          el.cfgTreasurerName.value = data.treasurerName ?? DEFAULTS.treasurerName;
+          el.cfgRecipientName.value = data.recipientName ?? DEFAULTS.recipientName;
+          el.recipientInput.value = data.recipientName ?? DEFAULTS.recipientName;
+        } catch {
+          // Abaikan jika JSON rusak
+        }
+      }
+
+      /**
+       * Reset seluruh nilai ke kondisi awal.
+       */
+      function resetAll() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Abaikan
+        }
+        el.nomorKuitansi.value = DEFAULTS.nomorKuitansi;
+        el.tahunAnggaran.value = DEFAULTS.tahunAnggaran;
+        delete el.tahunAnggaran.dataset.manual;
+        el.tglParaf.value = DEFAULTS.tglParaf;
+        el.terimaDari.value = DEFAULTS.terimaDari;
+        el.uangSebesar.value = String(DEFAULTS.amount);
+        el.gunaPembayaran.value = DEFAULTS.gunaPembayaran;
+
+        el.syncDatePicker.value = DEFAULTS.syncDate;
+        el.cfgCity.value = DEFAULTS.city;
+        el.cfgParafFormat.value = DEFAULTS.tglParaf;
+        el.cfgPaidDate.value = DEFAULTS.paidDate;
+        el.cfgHeadTitle.value = DEFAULTS.headTitle;
+        el.cfgHeadName.value = DEFAULTS.headName;
+        el.cfgTreasurerName.value = DEFAULTS.treasurerName;
+        el.cfgRecipientName.value = DEFAULTS.recipientName;
+        el.recipientInput.value = DEFAULTS.recipientName;
+
+        syncAmount();
+        syncSigners();
+        showToast("Data kuitansi direset ke pengaturan awal");
+      }
+
+      /**
+       * Parser CSV sederhana yang mendukung tanda kutip ganda.
+       */
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let cur = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (ch === '"' && inQuotes && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            row.push(cur.trim());
+            cur = "";
+          } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cur.trim());
+            if (row.some((cell) => cell !== "")) rows.push(row);
+            row = [];
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.length || row.length) {
+          row.push(cur.trim());
+          if (row.some((cell) => cell !== "")) rows.push(row);
+        }
+
+        if (rows.length < 2) return [];
+        const headers = rows[0].map((h) => h.toLowerCase().replace(/\s+/g, "_"));
+
+        return rows.slice(1).map((cells) => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = cells[idx] ?? "";
+          });
+          return obj;
+        });
+      }
+
+      function updateSheetNavUI() {
+        const hasRows = sheetRows.length > 0;
+        el.btnPrevRow.disabled = !hasRows || currentRowIndex <= 0;
+        el.btnNextRow.disabled = !hasRows || currentRowIndex >= sheetRows.length - 1;
+
+        if (!hasRows) {
+          el.sheetNavBadge.classList.add("hidden");
+          el.btnQuickNext.classList.add("hidden");
+          return;
+        }
+
+        el.sheetNavBadge.classList.remove("hidden");
+        el.btnQuickNext.classList.remove("hidden");
+        el.sheetNavBadge.textContent = `Baris ${currentRowIndex + 1} / ${sheetRows.length}`;
+        el.btnQuickNext.disabled = currentRowIndex >= sheetRows.length - 1;
+        el.btnQuickNext.textContent =
+          currentRowIndex >= sheetRows.length - 1 ? "Selesai" : "Next Baris →";
+      }
+
+      function applySheetRow(index) {
+        if (index < 0 || index >= sheetRows.length) return;
+        currentRowIndex = index;
+        const r = sheetRows[index];
+
+        el.nomorKuitansi.value = r.nomor ?? r.nomor_kuitansi ?? "";
+        if (r.tahun || r.tahun_anggaran) {
+          el.tahunAnggaran.value = r.tahun || r.tahun_anggaran;
+          el.tahunAnggaran.dataset.manual = "true";
+        }
+        if (r.tgl_paraf) {
+          el.tglParaf.value = r.tgl_paraf;
+          el.cfgParafFormat.value = r.tgl_paraf;
+        }
+        if (r.terima_dari) {
+          el.terimaDari.value = r.terima_dari.replace(/\\n/g, "\n");
+        }
+        if (r.uang_sebesar !== undefined && r.uang_sebesar !== "") {
+          el.uangSebesar.value = String(parseDigits(r.uang_sebesar));
+        }
+        if (r.guna_pembayaran) {
+          el.gunaPembayaran.value = r.guna_pembayaran.replace(/\\n/g, "\n");
+        }
+        if (r.kota) el.cfgCity.value = r.kota;
+        if (r.lunas_tanggal) el.cfgPaidDate.value = r.lunas_tanggal;
+        if (r.kepala_sekolah) el.cfgHeadName.value = r.kepala_sekolah;
+        if (r.bendahara) el.cfgTreasurerName.value = r.bendahara;
+
+        const recipient = r.penerima ?? "";
+        el.recipientInput.value = recipient;
+        el.cfgRecipientName.value = recipient;
+
+        syncAmount();
+        syncSigners();
+        updateSheetNavUI();
+        el.sheetStatusText.textContent = `Menampilkan baris ${index + 1} dari ${sheetRows.length} (No: ${el.nomorKuitansi.value || "-"}).`;
+      }
+
+      async function fetchFromGoogleSheet() {
+        const url = (el.sheetUrlInput.value || "").trim();
+        if (!url) {
+          showToast("Masukkan URL Google Sheet terlebih dahulu");
+          return;
+        }
+
+        try {
+          localStorage.setItem(SHEET_STORAGE_KEY, url);
+        } catch {
+          // Abaikan
+        }
+
+        el.sheetStatusText.textContent = "Mengambil data dari Google Sheets...";
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const contentType = res.headers.get("content-type") || "";
+          let rows = [];
+
+          if (contentType.includes("application/json")) {
+            const json = await res.json();
+            rows = Array.isArray(json) ? json : (json.data || []);
+          } else {
+            const csvText = await res.text();
+            rows = parseCSV(csvText);
+          }
+
+          if (!rows.length) {
+            throw new Error("Data kosong atau header tidak sesuai");
+          }
+
+          sheetRows = rows;
+          applySheetRow(0);
+          showToast(`Berhasil memuat ${rows.length} baris kuitansi`);
+        } catch (err) {
+          el.sheetStatusText.textContent = `Gagal memuat: ${err.message}. Pastikan sheet dipublikasikan (CSV) atau pakai Apps Script.`;
+          showToast("Gagal memuat data Google Sheets");
+        }
+      }
+
+      function loadDemoRows() {
+        sheetRows = [
+          {
+            nomor: "001/BOS/IX/2026",
+            tahun: "2026",
+            tgl_paraf: "-9- 2026",
+            uang_sebesar: "6756596",
+            guna_pembayaran: "Biaya tagihan listrik bulan juli\n(rincian terlampir)",
+            penerima: "PLN UP3 Kudus"
+          },
+          {
+            nomor: "002/BOS/IX/2026",
+            tahun: "2026",
+            tgl_paraf: "-9- 2026",
+            uang_sebesar: "1850000",
+            guna_pembayaran: "Pembelian ATK & kertas A4 kegiatan BOS",
+            penerima: "CV Sumber Ilmu"
+          },
+          {
+            nomor: "003/BOS/IX/2026",
+            tahun: "2026",
+            tgl_paraf: "-9- 2026",
+            uang_sebesar: "950000",
+            guna_pembayaran: "Langganan internet sekolah bulan September 2026",
+            penerima: "PT Telkom Indonesia"
+          }
+        ];
+        applySheetRow(0);
+        showToast("Contoh 3 baris kuitansi dimuat");
+      }
+
+      function goNextRow() {
+        if (currentRowIndex + 1 >= sheetRows.length) {
+          showToast("Sudah di baris terakhir");
+          return;
+        }
+        applySheetRow(currentRowIndex + 1);
+        if (el.autoPrintOnNext.checked) {
+          setTimeout(() => window.print(), 120);
+        }
+      }
+
+      function goPrevRow() {
+        if (currentRowIndex - 1 < 0) return;
+        applySheetRow(currentRowIndex - 1);
+      }
+
+      // Event Listeners
+      el.uangSebesar.addEventListener("input", () => {
+        syncAmount();
+        saveState();
+      });
+
+      [el.nomorKuitansi, el.terimaDari, el.gunaPembayaran].forEach((input) => {
+        input.addEventListener("input", saveState);
+      });
+
+      el.tahunAnggaran.addEventListener("input", () => {
+        el.tahunAnggaran.dataset.manual = "true";
+        saveState();
+      });
+
+      el.tglParaf.addEventListener("input", () => syncSigners("tglParaf"));
+      el.cfgParafFormat.addEventListener("input", () => syncSigners("cfgParaf"));
+      el.recipientInput.addEventListener("input", () => syncSigners("inlineRecipient"));
+      el.cfgRecipientName.addEventListener("input", () => syncSigners("cfgRecipient"));
+
+      el.syncDatePicker.addEventListener("change", syncFromDatePicker);
+
+      [
+        el.cfgCity,
+        el.cfgHeadTitle,
+        el.cfgHeadName,
+        el.cfgTreasurerName,
+        el.cfgPaidDate
+      ].forEach((input) => {
+        input.addEventListener("input", () => syncSigners());
+      });
+
+      el.btnToggleSettings.addEventListener("click", () => {
+        el.settingsPanel.classList.toggle("hidden");
+      });
+
+      el.btnToggleSheet.addEventListener("click", () => {
+        el.sheetPanel.classList.toggle("hidden");
+      });
+
+      el.btnLoadDemoRows.addEventListener("click", loadDemoRows);
+      el.btnFetchSheet.addEventListener("click", fetchFromGoogleSheet);
+      el.btnNextRow.addEventListener("click", goNextRow);
+      el.btnQuickNext.addEventListener("click", goNextRow);
+      el.btnPrevRow.addEventListener("click", goPrevRow);
+
+      el.btnToggleEdit.addEventListener("click", () => {
+        const isEdit = el.body.classList.toggle("edit-mode");
+        const inputs = document.querySelectorAll(".paper-input, .paper-textarea, .recipient-line");
+        inputs.forEach((node) => {
+          node.readOnly = !isEdit;
+        });
+        el.editModeLabel.textContent = isEdit ? "Mode Edit: Aktif" : "Mode Edit: Terkunci";
+        showToast(isEdit ? "Mode edit diaktifkan" : "Mode edit dikunci");
+      });
+
+      el.btnReset.addEventListener("click", resetAll);
+      el.btnPrint.addEventListener("click", () => window.print());
+      el.btnCopyTerbilang.addEventListener("click", copyTerbilang);
+
+      // Inisialisasi awal
+      try {
+        const savedSheetUrl = localStorage.getItem(SHEET_STORAGE_KEY);
+        if (savedSheetUrl) el.sheetUrlInput.value = savedSheetUrl;
+      } catch {
+        // Abaikan
+      }
+      loadState();
+      syncAmount();
+      syncSigners();
+      updateSheetNavUI();
+    })();
+  </script>
+</body>
+</html>
